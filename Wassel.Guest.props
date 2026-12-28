@@ -1,0 +1,24 @@
+<Project>
+  <!-- The generated bindings call the application statically. Compile both into
+       the guest assembly so NativeAOT can see and export the entry points. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <UseAppHost>false</UseAppHost>
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IlcExportUnmanagedEntrypoints>true</IlcExportUnmanagedEntrypoints>
+    <WasselLlvmVersion>10.0.0-rc.1.26306.1</WasselLlvmVersion>
+    <WasselBindings Condition="'$(WasselBindings)' == ''">obj/wassel</WasselBindings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.DotNet.ILCompiler.LLVM" Version="$(WasselLlvmVersion)" />
+    <PackageReference Include="runtime.$(NETCoreSdkPortableRuntimeIdentifier).Microsoft.DotNet.ILCompiler.LLVM"
+                      Version="$(WasselLlvmVersion)" />
+    <Compile Include="$(MSBuildThisFileDirectory)src/*.cs" />
+    <Compile Include="$(WasselBindings)/**/*.cs" />
+    <WasmComponentTypeWit Include="$(WasselBindings)/**/*.wit" />
+  </ItemGroup>
+</Project>
